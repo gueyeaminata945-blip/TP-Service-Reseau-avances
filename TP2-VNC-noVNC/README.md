@@ -24,17 +24,23 @@ L'installation de TigerVNC est vérifiée : le programme `vncserver` est bien pr
 
 ### 2. Premier lancement
 
-Le premier essai de démarrage sur l'écran `:1` échoue avec le message `A X11 server is already running for display :1`.
+Un mot de passe VNC est d'abord défini avec `vncpasswd`. Il est limité à 8 caractères, et le programme propose ensuite un mot de passe en lecture seule, refusé ici.
 
-L'écran `:1` est déjà occupé par la session graphique d'Ubuntu. C'est comme une place de parking déjà prise : on en choisit une autre. Les écrans utilisés sont listés dans `/tmp/.X11-unix/`, et l'écran `:2` est libre. Il correspond au port **5902** (5900 plus le numéro d'écran).
+![Définition du mot de passe VNC](images/WhatsApp%20Image%202026-11-21%20at%2013.35.24.jpeg)
 
-Un mot de passe VNC est défini avec `vncpasswd`, puis le serveur est lancé sur l'écran `:2`. La liste des sessions confirme qu'il tourne.
+Le premier essai de démarrage sur l'écran `:1` échoue avec le message `A X11 server is already running for display :1`. L'écran `:1` est déjà occupé par la session graphique d'Ubuntu. C'est comme une place de parking déjà prise : on en choisit une autre. L'écran `:2` est libre. Il correspond au port **5902** (5900 plus le numéro d'écran).
 
-![Lancement du serveur VNC sur l'écran :2](images/01-vncserver-2.png)
+Le serveur est donc lancé sur l'écran `:2`.
+
+![Lancement du serveur VNC sur l'écran :2](images/Capture%20d%27%C3%A9cran%202026-11-27%20151225.jpg)
+
+La liste des sessions confirme qu'il tourne.
+
+![Liste des sessions VNC](images/Capture%20d%27%C3%A9cran%202026-11-27%20151239.jpg)
 
 Le port 5902 est bien en écoute :
 
-![Port 5902 en écoute](images/02-port-5902.png)
+![Port 5902 en écoute](images/WhatsApp%20Image%202026-11-21%20at%2013.54.20.jpeg)
 
 Le serveur écoute sur `127.0.0.1` : il n'est joignable que depuis la machine elle-même, ce qui justifie l'usage d'un tunnel SSH ou d'un proxy pour y accéder à distance.
 
@@ -43,8 +49,6 @@ Le serveur écoute sur `127.0.0.1` : il n'est joignable que depuis la machine el
 Le client se connectait, mais n'affichait qu'un écran noir. Le journal de session, situé dans `~/.config/tigervnc/`, confirmait la situation : la connexion était acceptée, mais l'image envoyée était une seule couleur unie. Le serveur fonctionnait, mais aucun bureau n'était lancé dedans. C'est une salle de cinéma avec un projecteur allumé et aucun film.
 
 Un test avec un simple terminal `xterm` à la place du bureau a prouvé que le serveur était sain : le terminal s'affichait bien dans VNC. Seul XFCE posait problème.
-
-![Test avec xterm](images/03-test-xterm.png)
 
 ### 4. Cause et correction
 
@@ -58,13 +62,13 @@ Sur cette version, le fichier de configuration se trouve dans `~/.config/tigervn
 
 Le fichier est ensuite rendu exécutable, la session est arrêtée puis relancée.
 
-![Édition du fichier xstartup](images/04-xstartup.png)
+![Édition de xstartup, chmod et relance de la session](images/WhatsApp%20Image%202026-11-21%20at%2015.42.43.jpeg)
 
 ### 5. Résultat
 
-Le bureau XFCE s'affiche dans la fenêtre VNC.
+Le bureau XFCE s'affiche dans la fenêtre VNC, avec un terminal ouvert à l'intérieur.
 
-![Bureau XFCE dans VNC](images/05-bureau-xfce.png)
+![Bureau XFCE avec un terminal dans VNC](images/WhatsApp%20Image%202026-11-21%20at%2014.13.36.jpeg)
 
 ---
 
@@ -78,7 +82,7 @@ Dans VirtualBox, la carte réseau de la VM est placée en **Accès par pont**, a
 
 Sur Windows, le client utilisé est RealVNC Viewer (ou TigerVNC Viewer). L'adresse saisie est celle de la VM suivie du numéro d'écran `:2`. Le mot de passe défini avec `vncpasswd` est demandé, puis le bureau du serveur apparaît.
 
-![Connexion depuis le client Windows](images/06-client-windows.png)
+![Bureau XFCE affiché dans le client VNC](images/WhatsApp%20Image%202026-11-21%20at%2014.10.19.jpeg)
 
 ### 3. Test
 
@@ -98,7 +102,7 @@ Depuis le client Windows (PowerShell), un tunnel est ouvert avec `ssh -L`. Il re
 
 Le tunnel est un tuyau opaque entre le client et le serveur : tout ce qui y passe est chiffré par SSH.
 
-![Tunnel SSH](images/07-tunnel-ssh-vnc.png)
+![Tunnel SSH pour VNC](images/Capture%20d%27%C3%A9cran%202026-11-27%20151510.jpg)
 
 RealVNC affiche l'avertissement « Unencrypted connection » : il ne voit pas le chiffrement du tunnel SSH situé en dessous. Cet avertissement est normal.
 
@@ -106,7 +110,7 @@ RealVNC affiche l'avertissement « Unencrypted connection » : il ne voit pas le
 
 Le journal d'authentification du serveur (`/var/log/auth.log`) est consulté. Les lignes `Accepted publickey for aminata ... ssh2` et `session opened for user aminata` prouvent que la connexion est passée par SSH.
 
-![Journal d'authentification SSH](images/08-auth-log.png)
+![Journal d'authentification SSH affiché dans le navigateur](images/WhatsApp%20Image%202026-11-21%20at%2015.54.57.jpeg)
 
 ---
 
@@ -114,33 +118,37 @@ Le journal d'authentification du serveur (`/var/log/auth.log`) est consulté. Le
 
 ### 1. Installation de noVNC et websockify
 
-Les paquets `git` et `python3-pip` sont installés. Le dépôt noVNC est cloné dans `/opt`, puis websockify est installé avec pip. L'option `--break-system-packages` est nécessaire sur Ubuntu récent, qui protège les paquets Python du système.
+Les paquets `git` et `python3-pip` sont installés. Le dépôt noVNC est cloné dans `/opt`.
 
-![Clonage de noVNC](images/09-clone-novnc.png)
+![Clonage de noVNC](images/WhatsApp%20Image%202026-11-21%20at%2015.53.21.jpeg)
 
-![Contenu du dossier noVNC](images/10-ls-novnc.png)
+![Contenu du dossier noVNC](images/WhatsApp%20Image%202026-11-21%20at%2015.53.28.jpeg)
 
-![Installation de websockify](images/11-websockify.png)
+Websockify est ensuite installé avec pip. L'option `--break-system-packages` est nécessaire sur Ubuntu récent, qui protège les paquets Python du système.
+
+![Installation de websockify](images/WhatsApp%20Image%202026-11-21%20at%2015.26.18.jpeg)
 
 ### 2. Lancement du proxy
 
 Le serveur VNC écoute sur le port 5902, donc le script `novnc_proxy` du dossier `/opt/noVNC/utils` est lancé avec cette cible. Le proxy écoute sur le port **6080** et affiche l'adresse à ouvrir dans le navigateur.
 
-![Lancement de novnc_proxy](images/12-novnc-proxy.png)
+![Lancement de novnc_proxy](images/Capture%20d%27%C3%A9cran%202026-11-27%20151119.png.jpg)
 
 ### 3. Accès direct
 
 Dans le navigateur, on ouvre la page `vnc.html` du serveur sur le port 6080, on clique sur **Connecter**, puis on saisit le mot de passe VNC.
 
-![Page d'accueil noVNC](images/13-page-novnc.png)
+![Page d'accueil noVNC](images/WhatsApp%20Image%202026-11-21%20at%2015.47.32.jpeg)
 
 ### 4. Accès sécurisé par tunnel SSH
 
 Un tunnel SSH relie le port 6080 du client au port 6080 du serveur. Le navigateur ouvre alors `http://localhost:6080/vnc.html`, et tout le trafic passe par le tunnel chiffré.
 
-![Tunnel SSH pour noVNC](images/14-tunnel-ssh-novnc.png)
+![Tunnel SSH pour noVNC](images/WhatsApp%20Image%202026-11-21%20at%2015.47.19.jpeg)
 
-![Bureau affiché dans le navigateur](images/15-bureau-navigateur.png)
+Le bureau s'affiche dans le navigateur, avec un terminal ouvert dans la session distante.
+
+![Bureau affiché dans le navigateur](images/WhatsApp%20Image%202026-11-21%20at%2015.54.57.jpeg)
 
 ---
 
